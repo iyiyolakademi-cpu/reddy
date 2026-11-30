@@ -282,10 +282,11 @@ body.mover-modal-open{overflow:hidden}
 <div id="screen-history" class="screen-page" hidden></div>
 <div id="screen-plan" class="screen-page" hidden></div>
 <div id="screen-menu" class="screen-page" hidden></div>
+<div id="screen-sports" class="screen-page" hidden></div>
 <footer>Hayat Borsası bir kişisel alışkanlık ve motivasyon aracıdır; puanlar kişisel değerini ölçmez. Giriş yapıldığında kayıtlar Firebase Firestore ile eşitlenir; ayrıca bu tarayıcıda yerel yedek tutulur. Düzenli JSON yedeği al.</footer>
 <nav class="mobile-nav" aria-label="Mobil gezinme">
 <a href="#screen-home" data-screen="home"><b>⌂</b>Özet</a><a href="#screen-market" data-screen="market"><b>⌁</b>Piyasa</a>
-<a href="#screen-trade" data-screen="trade"><b>＋</b>İşlem</a><a href="#screen-plan" data-screen="plan"><b>▦</b>Plan</a><a href="#screen-menu" data-screen="menu"><b>☷</b>Menü</a>
+<a href="#screen-trade" data-screen="trade"><b>＋</b>İşlem</a><a href="#screen-sports" data-screen="sports"><b>⚽</b>Spor</a><a href="#screen-plan" data-screen="plan"><b>▦</b>Plan</a><a href="#screen-menu" data-screen="menu"><b>☷</b>Menü</a>
 </nav></main>
 <script>
 "use strict";
@@ -790,7 +791,7 @@ function setupScreens(){
  layout.remove();
  const nav=document.querySelector(".mobile-nav");
  function show(name){
-   for(const n of ["home","market","trade","history","plan","menu"]){
+   for(const n of ["home","market","trade","history","sports","plan","menu"]){
      const el=$("screen-"+n);el.hidden=n!==name;
    }
    nav.querySelectorAll("[data-screen]").forEach(a=>{
@@ -973,6 +974,7 @@ showLimit();
 </script>
 <script src="./terminal.js"></script>
 <script src="./terminal-pro.js"></script>
+<script src="./sports.js?v=1"></script>
 <script src="./company-editor.js?v=2"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
