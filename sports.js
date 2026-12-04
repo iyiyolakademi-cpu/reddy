@@ -66,7 +66,7 @@ root.querySelectorAll("[data-sport-play]").forEach(btn=>btn.onclick=()=>{if(!adm
 root.querySelectorAll("[data-edit-score]").forEach(btn=>btn.onclick=()=>manualScore(btn.dataset.editScore));
 bindAdmin(s);
 }
-function init(){if(typeof data==="undefined")return;data.sportsV1=normalize(data.sportsV1);const nav=document.querySelector('.mobile-nav a[data-screen="sports"]');if(nav)nav.addEventListener("click",()=>setTimeout(render,0));window.addEventListener("sports-cloud-loaded",e=>{data.sportsV1=normalize(e.detail);cloudReady=true;render();});window.addEventListener("sports-cloud-error",()=>{cloudReady=false;render();});admin=String(window.sportsCurrentUser?.email||"").toLowerCase()===ADMIN_EMAIL;render();}
+function init(){if(typeof data==="undefined")return;data.sportsV1=normalize(data.sportsV1);const nav=document.querySelector('.mobile-nav a[data-screen="sports"]');if(nav)nav.addEventListener("click",()=>setTimeout(render,0));window.addEventListener("sports-cloud-loaded",e=>{data.sportsV1=normalize(e.detail);cloudReady=true;render();});window.addEventListener("sports-cloud-error",()=>{cloudReady=false;render();});window.addEventListener("sports-user-ready",e=>{window.sportsCurrentUser=e.detail||null;admin=String(e.detail?.email||"").toLowerCase()===ADMIN_EMAIL;render();});admin=String(window.sportsCurrentUser?.email||"").toLowerCase()===ADMIN_EMAIL;render();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 window.HayatSports={render,refresh:render,adminEmail:ADMIN_EMAIL};
 })();
