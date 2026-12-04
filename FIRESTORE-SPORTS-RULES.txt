@@ -1,0 +1,19 @@
+HAYAT BORSAM — SPOR DÜNYASI FIRESTORE KURAL EKİ
+
+Bu bir TAM firestore.rules dosyası değildir. Firebase Console > Firestore Database > Rules içindeki mevcut kuralları silmeden, service cloud.firestore / databases / documents bloğunun içine aşağıdaki match bloğunu ekle ve Publish düğmesine bas.
+
+match /sports/{documentId} {
+  // Spor Dünyası sonuçları ve lig bilgileri herkese açık görüntülenebilir.
+  allow read: if true;
+
+  // Yazma, güncelleme ve silme yalnızca doğrulanmış yönetici Google hesabına açık.
+  allow create, update, delete: if request.auth != null
+    && request.auth.token.email == "iyiyolakademi@gmail.com"
+    && request.auth.token.email_verified == true;
+}
+
+ÖNEMLİ:
+- Mevcut /users/{userId}/state/{docId} kişisel borsa verisi kurallarını KORU.
+- Bu bloğu mevcut rules dosyasının yerine komple yapıştırma.
+- Kuralları Publish etmeden önce web arayüzündeki yönetici kontrolü tek başına güvenlik sağlamaz.
+- Firebase Console'da yayımlanana kadar paylaşımlı spor verisi okuma/yazma hatası verebilir.
