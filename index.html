@@ -979,7 +979,7 @@ showLimit();
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,setDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,setDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const firebaseConfig={apiKey:'AIzaSyA4LCrNmHpO0JWs4rIYN_SjdC-YvX6bKmY',authDomain:'hayat-borsam.firebaseapp.com',projectId:'hayat-borsam',storageBucket:'hayat-borsam.firebasestorage.app',messagingSenderId:'462672167238',appId:'1:462672167238:web:7ffbe44eb8740df8b32547',measurementId:'G-T4STJQ0HP2'};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const status=document.getElementById('syncState'),cover=document.getElementById('authCover'),msg=document.getElementById('authMessage');
@@ -989,6 +989,13 @@ const setStatus=t=>{status.textContent=t;const dot=document.getElementById('clou
 const authMessage=t=>msg.textContent=t;
 const hasLocal=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&((d.trades?.length||0)+(d.peopleTrades?.length||0)+(d.news?.length||0)+(d.dividends?.length||0)+(d.customSectors?.length||0)>0)}catch{return false}};
 const ref=()=>doc(db,'users',user.uid,'state','main');
+const SPORTS_ADMIN='iyiyolakademi@gmail.com';
+let sportsUnsubscribe=null;
+window.sportsCloud={
+ isAdmin:()=>!!auth.currentUser&&String(auth.currentUser.email||'').toLowerCase()===SPORTS_ADMIN&&auth.currentUser.emailVerified===true,
+ save:async payload=>{if(!window.sportsCloud.isAdmin())return false;try{await setDoc(doc(db,'sports','main'),{payload:JSON.parse(JSON.stringify(payload)),updatedAt:new Date().toISOString(),updatedBy:auth.currentUser.uid});return true}catch(e){console.error('Spor verisi kaydedilemedi:',e);return false}},
+ init:async u=>{window.sportsCurrentUser={uid:u.uid,email:u.email||''};window.dispatchEvent(new CustomEvent('sports-user-ready',{detail:window.sportsCurrentUser}));const sportsRef=doc(db,'sports','main');try{let snap=await getDoc(sportsRef);if(!snap.exists()&&window.sportsCloud.isAdmin()){const seed=(typeof data!=='undefined'&&data.sportsV1)?data.sportsV1:null;if(seed){await setDoc(sportsRef,{payload:JSON.parse(JSON.stringify(seed)),updatedAt:new Date().toISOString(),updatedBy:u.uid});snap=await getDoc(sportsRef)}}if(!snap.exists()){window.dispatchEvent(new Event('sports-cloud-error'));return}if(sportsUnsubscribe)sportsUnsubscribe();sportsUnsubscribe=onSnapshot(sportsRef,docSnap=>{if(docSnap.exists()&&docSnap.data().payload)window.dispatchEvent(new CustomEvent('sports-cloud-loaded',{detail:docSnap.data().payload}))},err=>{console.error('Spor verisi okunamadı:',err);window.dispatchEvent(new Event('sports-cloud-error'))})}catch(e){console.error('Spor bulut bağlantısı:',e);window.dispatchEvent(new Event('sports-cloud-error'))}}
+};
 async function push(){if(!ready||!user)return; if(busy){queued=true;return}busy=true;setStatus('Kaydediliyor…');try{await setDoc(ref(),{payload:JSON.parse(JSON.stringify(data)),updatedAt:new Date().toISOString()});setStatus('✓ Firebase’e kaydedildi')}catch(e){console.error(e);setStatus('⚠️ Buluta kaydedilemedi; yerel kayıt korundu')}finally{busy=false;if(queued){queued=false;queueSave()}}}
 function queueSave(){if(!ready)return;clearTimeout(timer);setStatus('Kaydedilmeyi bekliyor…');timer=setTimeout(push,900)}
 window.firebaseQueueSave=queueSave;
@@ -1017,8 +1024,8 @@ document.addEventListener('click',e=>{const m=document.getElementById('firebaseM
 (async()=>{
  try{await setPersistence(auth,browserLocalPersistence)}catch(e){console.warn('Safari oturum kalıcılığı:',e)}
  onAuthStateChanged(auth,u=>{
-  if(u){authMessage('Kaydedilmiş oturum bulundu. Veriler yükleniyor…');loadAccount(u)}
-  else{user=null;ready=false;cover.hidden=false;authMessage('Oturum bulunamadı. Google ile bir kez giriş yap. Safari özel gezinme modunda olmadığından emin ol.');setStatus('Oturum kapalı')}
+  if(u){authMessage('Kaydedilmiş oturum bulundu. Veriler yükleniyor…');loadAccount(u).then(()=>window.sportsCloud?.init(u)).catch(()=>window.sportsCloud?.init(u))}
+  else{user=null;ready=false;window.sportsCurrentUser=null;window.dispatchEvent(new CustomEvent('sports-user-ready',{detail:null}));cover.hidden=false;authMessage('Oturum bulunamadı. Google ile bir kez giriş yap. Safari özel gezinme modunda olmadığından emin ol.');setStatus('Oturum kapalı')}
  },e=>{console.error(e);cover.hidden=true;render();setStatus('⚠ Oturum kontrolü başarısız; yerel kayıt açık')});
 })();
 </script>
